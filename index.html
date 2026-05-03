@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Celestia</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+overflow:hidden;
+height:100vh;
+position:relative;
+color:white;
+transition:1s;
+
+background-image:url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1920&q=80');
+
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+}
+
+
+
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.45);
+z-index:0;
+}
+
+
+
+.topbar,
+.dock,
+.window,
+#welcome,
+#loadingScreen,
+#searchResults{
+position:relative;
+z-index:2;
+}
+
+
+
+
+
+#loadingScreen{
+position:fixed;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:999999;
+animation:fadeOut 5s forwards;
+}
+
+.loader{
+position:relative;
+width:140px;
+height:140px;
+}
+
+.red,.blue{
+position:absolute;
+width:65px;
+height:65px;
+border-radius:50%;
+filter:blur(12px);
+animation:move 3s infinite alternate;
+}
+
+.red{
+background:#ff2e63;
+left:0;
+}
+
+.blue{
+background:#08d9d6;
+right:0;
+animation-delay:1s;
+}
+
+@keyframes move{
+
+0%{
+transform:translateX(0px) scale(1);
+}
+
+50%{
+transform:translateX(40px) scale(1.15);
+background:#7b2ff7;
+}
+
+100%{
+transform:translateX(70px) scale(1);
+opacity:0.8;
+}
+
+}
+
+@keyframes fadeOut{
+
+0%,85%{
+opacity:1;
+}
+
+100%{
+opacity:0;
+visibility:hidden;
+}
+
+}
+
+
+
+#welcome{
+position:fixed;
+width:360px;
+background:rgba(0,0,0,0.62);
+backdrop-filter:blur(18px);
+
+padding:28px;
+
+border-radius:18px;
+
+top:50%;
+
+left:50%;
+
+transform:translate(-50%,-50%);
+
+text-align:center;
+border:1px solid rgba(255,255,255,0.08);
+box-shadow:0 10px 40px rgba(0,0,0,0.45);
+}
+
+#welcome h1{
+
+margin-bottom:10px;
+
+font-size:32px;
+letter-spacing:2px;
+}
+
+#welcome input{
+width:100%;
+padding:14px;
+margin-top:18px;
+border:none;
+border-radius:12px;
+font-size:15px;
+background:rgba(255,255,255,0.08);
+color:white;
+outline:none;
+}
+
+#welcome button{
+margin-top:18px;
+padding:12px 24px;
+background:#6c4dff;
+border:none;
+color:white;
+border-radius:12px;
+font-size:15px;
+cursor:pointer;
+transition:0.25s;
+}
+
+#welcome button:hover{
+transform:scale(1.04);
+background:#7d63ff;
+}
+
+
+
+
+.topbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:60px;
+background:rgba(0,0,0,0.25);
+backdrop-filter:blur(16px);
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 20px;
+border-bottom:1px solid rgba(255,255,255,0.06);
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+
+
+
+.search-box{
+position:relative;
+}
+
+.search-box input{
+width:250px;
+padding:10px 14px;
+border:none;
+border-radius:12px;
+outline:none;
+background:rgba(255,255,255,0.08);
+color:white;
+}
+
+#searchResults{
+position:absolute;
+top:45px;
+left:0;
+width:250px;
+background:rgba(0,0,0,0.85);
+backdrop-filter:blur(10px);
+border-radius:12px;
+display:none;
+overflow:hidden;
+}
+
+.search-item{
+padding:12px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.search-item:hover{
+background:rgba(108,77,255,0.3);
+}
+
+#clock{
+font-size:18px;
+}
+
+
+
+.dock{
+position:fixed;
+left:18px;
+top:50%;
+transform:translateY(-50%);
+width:82px;
+background:rgba(0,0,0,0.28);
+backdrop-filter:blur(16px);
+border-radius:24px;
+padding:16px 8px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:16px;
+border:1px solid rgba(255,255,255,0.05);
+}
+
+.dock-icon{
+width:58px;
+height:58px;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+border-radius:16px;
+background:rgba(255,255,255,0.06);
+transition:0.25s;
+font-size:24px;
+}
+
+.dock-icon:hover{
+transform:scale(1.08);
+background:rgba(108,77,255,0.25);
+}
+
+
+
+.window{
+position:absolute;
+width:420px;
+height:470px;
+background:rgba(15,15,25,0.72);
+backdrop-filter:blur(18px);
+border-radius:18px;
+display:none;
+overflow:hidden;
+border:1px solid rgba(255,255,255,0.08);
+box-shadow:0 10px 40px rgba(0,0,0,0.45);
+animation:windowOpen 0.25s ease;
+}
+
+@keyframes windowOpen{
+
+from{
+transform:scale(0.92);
+opacity:0;
+}
+
+to{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+
+
+.titlebar{
+height:54px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 16px;
+background:rgba(255,255,255,0.03);
+border-bottom:1px solid rgba(255,255,255,0.05);
+cursor:grab;
+font-size:15px;
+font-weight:600;
+}
+
+.titlebar:active{
+cursor:grabbing;
+}
+
+
+.window-buttons{
+display:flex;
+gap:8px;
+}
+
+.win-btn{
+width:28px;
+height:28px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:10px;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.05);
+color:white;
+font-size:16px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.win-btn:hover{
+background:rgba(108,77,255,0.24);
+}
+
+.close::before{
+content:"✕";
+}
+
+.minimize::before{
+content:"—";
+margin-top:-4px;
+font-size:18px;
+}
+
+
+
+
+.content{
+padding:18px;
+height:calc(100% - 54px);
+overflow:auto;
+font-size:15px;
+line-height:1.7;
+}
+
+
+
+.calc input{
+width:100%;
+height:56px;
+font-size:24px;
+margin-bottom:14px;
+border:none;
+border-radius:12px;
+padding:10px;
+background:#10131f;
+color:white;
+}
+
+.calc button{
+width:80px;
+height:52px;
+margin:4px;
+font-size:18px;
+background:rgba(255,255,255,0.08);
+color:white;
+border:none;
+border-radius:12px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.calc button:hover{
+background:#6c4dff;
+transform:scale(1.03);
+}
+
+::-webkit-scrollbar{
+width:6px;
+}
+
+::-webkit-scrollbar-thumb{
+background:#6c4dff;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+
+
+
+
+<div id="loadingScreen">
+
+<div class="loader">
+<div class="red"></div>
+<div class="blue"></div>
+</div>
+
+<h1 style="margin-top:28px;">
+Loading Celestia...
+</h1>
+
+</div>
+
+
+
+
+
+
+<div id="welcome">
+
+<h1>🌌 Celestia</h1>
+
+
+<input type="text" id="username" placeholder="Enter username">
+
+<button onclick="startOS()">
+Enter
+</button>
+
+</div>
+
+
+
+<div class="topbar">
+
+<div class="logo">
+✦ CELESTIA
+</div>
+
+
+
+<div class="search-box">
+
+<input 
+type="text" 
+placeholder="Search apps..."
+id="searchInput"
+onkeyup="searchApps()"
+>
+
+<div id="searchResults"></div>
+
+</div>
+
+<div id="clock"></div>
+
+</div>
+
+
+
+
+<div class="dock">
+
+<div class="dock-icon" onclick="openWindow('notes')">
+📝
+</div>
+
+<div class="dock-icon" onclick="openWindow('calc')">
+🧮
+</div>
+
+<div class="dock-icon" onclick="openWindow('history')">
+🌌
+</div>
+
+<div class="dock-icon" onclick="openWindow('calendar')">
+🪐
+</div>
+
+<div class="dock-icon" onclick="changeWallpaper()">
+🌠
+</div>
+
+</div>
+
+
+
+
+<div class="window" id="notes" style="top:120px;left:120px;">
+
+<div class="titlebar">
+
+<span>📝 Notes</span>
+
+<div class="window-buttons">
+
+<div class="win-btn minimize" onclick="minimizeWindow(this)"></div>
+
+<div class="win-btn close" onclick="closeWindow(this)"></div>
+
+</div>
+
+</div>
+
+<div class="content">
+
+<h1>Reminders for bhaaii</h1>
+
+<br>
+
+<h2>• Padhle bhaaio</h2>
+<h2>• Naha lo bhaaii thoda sa pleasee </h2>
+<h2>• Priya se baat mat kar
+</h2>
+<h2>• Lunch me kya laye ho pyare bhaii</h2>
+
+</div>
+
+</div>
+
+
+
+<div class="window" id="calc" style="top:120px;left:620px;">
+
+<div class="titlebar">
+
+<span>🧮 Calculator</span>
+
+<div class="window-buttons">
+
+<div class="win-btn minimize" onclick="minimizeWindow(this)"></div>
+
+<div class="win-btn close" onclick="closeWindow(this)"></div>
+
+</div>
+
+</div>
+
+<div class="content calc">
+
+<input type="text" id="screen">
+
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button onclick="press('/')">÷</button>
+
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button onclick="press('*')">×</button>
+
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button onclick="press('-')">−</button>
+
+<button onclick="press('0')">0</button>
+<button onclick="press('.')">.</button>
+<button onclick="calculate()">=</button>
+<button onclick="press('+')">+</button>
+
+</div>
+
+</div>
+
+
+
+
+<div class="window" id="history" style="top:170px;left:320px;">
+
+<div class="titlebar">
+
+<span>🌌 Space Journal</span>
+
+<div class="window-buttons">
+
+<div class="win-btn minimize" onclick="minimizeWindow(this)"></div>
+
+<div class="win-btn close" onclick="closeWindow(this)"></div>
+
+</div>
+
+</div>
+
+<div class="content">
+
+<h2>Beyond Earth</h2>
+
+<br>
+<h2>
+<p>
+universe is always expanding , just like your stomach and greed .
+</p><h2>
+
+<br>
+
+<p>
+saturn has many moons , titan being the big baby 
+</p>
+<br> 
+<p>    pluto was never disowned from our solar system , it just vent on a long vacation            </p>
+<br> 
+<p> no matter how ugly you are , you still attract the whole universe [ acording to the law of gravitation ]              </p>
+
+</div>
+
+</div>
+
+
+
+<div class="window" id="calendar" style="top:190px;left:850px;">
+
+<div class="titlebar">
+
+<span>🪐 Orbit Data</span>
+
+<div class="window-buttons">
+
+<div class="win-btn minimize" onclick="minimizeWindow(this)"></div>
+
+<div class="win-btn close" onclick="closeWindow(this)"></div>
+
+</div>
+
+</div>
+
+<div class="content">
+
+<b></b><p>🚀 Mercury — 88 Days</p></b>
+<p>🚀 Venus — 225 Days</p>
+<p>🚀 Earth — 365 Days</p>
+<p>🚀 Mars — 687 Days</p>
+<p>🚀 Saturn — 29 Years</p>
+
+</div>
+
+</div>
+
+<script>
+
+
+
+function startOS(){
+
+const username =
+document.getElementById("username").value;
+
+document.getElementById("welcome").style.display="none";
+
+if(username.trim() !== ""){
+
+setTimeout(()=>{
+
+alert("🌌 Welcome to Celestia, " + username + "!");
+
+},300);
+
+}
+
+}
+
+
+
+const wallpapers = [
+
+"url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1920&q=80')",
+
+"url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80')"
+
+];
+
+let currentWallpaper = 0;
+
+function changeWallpaper(){
+
+currentWallpaper++;
+
+if(currentWallpaper >= wallpapers.length){
+currentWallpaper = 0;
+}
+
+document.body.style.backgroundImage =
+wallpapers[currentWallpaper];
+
+}
+
+
+
+function openWindow(id){
+
+document.getElementById(id).style.display="block";
+
+}
+
+
+
+
+
+const apps = {
+
+"notes":"notes",
+"calculator":"calc",
+"space":"history",
+"orbit":"calendar"
+
+};
+
+function searchApps(){
+
+const input =
+document.getElementById("searchInput").value.toLowerCase();
+
+const results =
+document.getElementById("searchResults");
+
+results.innerHTML = "";
+
+if(input === ""){
+results.style.display = "none";
+return;
+}
+
+for(let app in apps){
+
+if(app.includes(input)){
+
+results.style.display = "block";
+
+results.innerHTML += `
+<div class="search-item"
+onclick="openWindow('${apps[app]}')">
+${app}
+</div>
+`;
+
+}
+
+}
+
+}
+
+
+
+
+
+
+
+function press(val){
+
+document.getElementById("screen").value += val;
+
+}
+
+function calculate(){
+
+document.getElementById("screen").value =
+eval(document.getElementById("screen").value);
+
+}
+
+
+
+
+function updateClock(){
+
+const now = new Date();
+
+document.getElementById("clock").innerHTML =
+now.toLocaleTimeString();
+
+}
+
+setInterval(updateClock,100);
+
+
+
+
+function closeWindow(el){
+
+el.closest(".window").style.display = "none";
+
+}
+
+
+
+
+
+function minimizeWindow(el){
+
+const win = el.closest(".window");
+
+if(win.style.height === "54px"){
+win.style.height = "470px";
+}
+else{
+win.style.height = "54px";
+}
+
+}
+
+
+
+
+
+dragElement(document.getElementById("notes"));
+dragElement(document.getElementById("calc"));
+dragElement(document.getElementById("history"));
+dragElement(document.getElementById("calendar"));
+
+function dragElement(elmnt){
+
+var pos1 = 0,pos2 = 0,pos3 = 0,pos4 = 0;
+
+elmnt.querySelector(".titlebar").onmousedown = dragMouseDown;
+
+function dragMouseDown(e){
+
+e = e || window.event;
+
+e.preventDefault();
+
+pos3 = e.clientX;
+pos4 = e.clientY;
+
+document.onmouseup = closeDragElement;
+document.onmousemove = elementDrag;
+
+}
+
+function elementDrag(e){
+
+e = e || window.event;
+
+e.preventDefault();
+
+pos1 = pos3 - e.clientX;
+pos2 = pos4 - e.clientY;
+
+pos3 = e.clientX;
+pos4 = e.clientY;
+
+elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+
+}
+
+function closeDragElement(){
+
+document.onmouseup = null;
+document.onmousemove = null;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
